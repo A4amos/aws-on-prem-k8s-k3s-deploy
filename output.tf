@@ -10,7 +10,11 @@ output "main_route_table_id" {
   description = "The ID of the main route table"
   value       = data.aws_route_table.main_route_table.id
 }
-output "ec2_public_ip" {
+output "master_node_public_ip" {
   description = "The public IP address of the EC2 instance"
   value       = aws_instance.EC2_instance.public_ip
+}
+output "worker_node_public_ips" {
+  description = "The public IP addresses of the worker nodes"
+  value       = aws_instance.worker_nodes[*].public_ip
 }

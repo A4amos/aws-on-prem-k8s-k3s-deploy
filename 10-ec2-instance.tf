@@ -34,17 +34,13 @@ resource "aws_instance" "EC2_instance" {
     host        = aws_instance.EC2_instance.public_ip
     private_key = tls_private_key.ssh_key.private_key_pem
   }
-  # Copy the output.tf file to the EC2 instance
-  provisioner "file" {
-    source      = "${path.module}/output.tf"
-    destination = "/tmp/output.tf"
-  }
   provisioner "remote-exec" {
     inline = [
-      "sudo apt update -y",
-      "sudo apt upgrade -y",
-      "sudo apt install -y unzip",
-      "curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC='server --tls-san ${aws_instance.EC2_instance.public_ip} --node-ip ${aws_instance.EC2_instance.private_ip}' sh -",
+      "cloud-init status --wait",
+      "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get update -y",
+      "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get upgrade -y -o Dpkg::Options::=--force-confold",
+      "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y unzip",
+      "curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC='server --tls-san ${aws_instance.EC2_instance.public_ip} --node-external-ip ${aws_instance.EC2_instance.private_ip}' sh -",
       "sudo cp /var/lib/rancher/k3s/server/node-token /tmp/node-token",
       "sudo chmod 644 /tmp/node-token",
       "sudo cp /etc/rancher/k3s/k3s.yaml /tmp/kconfig.yaml",
@@ -56,8 +52,8 @@ resource "aws_instance" "EC2_instance" {
   }
   provisioner "local-exec" {
     command = "scp -i ${path.module}/${var.project_name}-private_key.pem -o StrictHostKeyChecking=no ubuntu@${aws_instance.EC2_instance.public_ip}:/tmp/node-token ${path.module}/node-token"
-  } 
+  }
   provisioner "local-exec" {
     command = "sed -i 's/127.0.0.1/${aws_instance.EC2_instance.public_ip}/g' '${path.module}/kconfig.yaml'"
   }
-}
+ }
