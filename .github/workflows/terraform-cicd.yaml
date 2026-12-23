@@ -104,7 +104,6 @@ jobs:
   terraform-destroy:
     name: Terraform Destroy
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
     needs: terraform-Security-Scan-tfsec
     steps:
       - name: Checkout repository
