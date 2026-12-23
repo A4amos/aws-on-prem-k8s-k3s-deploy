@@ -8,8 +8,8 @@ permissions:
   id-token: write
  
 jobs:
-  terraform:
-    name: Terraform CI/CD
+  terraform-init-fmt-validate:
+    name: Terraform Init & Validate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,10 +36,86 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-      - name: Terraform Plan
-        run: terraform plan
+  terraform-plan:
+    name: Terraform Plan
+    runs-on: ubuntu-latest
+    needs: terraform-init-fmt-validate
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      # - name: Terraform Apply
-      #   if: github.ref == 'refs/heads/main'
-      #   run: terraform apply -auto-approve
-      # - name: Terraform Destroy
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      - name: Terraform Plan
+        run: terraform plan -out=tfplan
+
+  terraform-Security-Scan-tfsec:
+    name: Terraform Security Scan (tfsec)
+    needs: terraform-plan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up tfsec
+        uses: aquasecurity/tfsec-action@v1.0.0
+
+      - name: Run tfsec
+        run: tfsec .
+
+  terraform-apply:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+    needs: terraform-Security-Scan-tfsec
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
+
+  # terraform-destroy:
+  #   name: Terraform Destroy
+  #   runs-on: ubuntu-latest
+  #   if: github.event_name == 'workflow_dispatch'
+  #   needs: terraform-Security-Scan-tfsec
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v7
+
+  #     - name: Configure AWS credentials
+  #       uses: aws-actions/configure-aws-credentials@v6
+  #       with:
+  #         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  #         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  #         aws-region: ${{ secrets.AWS_REGION }}
+
+  #     - name: Set up Terraform
+  #       uses: hashicorp/setup-terraform@v4
+  #       with:
+  #         terraform_version: 1.17.3
+
+  #     - name: Terraform Destroy
+  #       run: terraform destroy -auto-approve
+
