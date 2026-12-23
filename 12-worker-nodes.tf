@@ -39,4 +39,4 @@ resource "aws_instance" "worker_nodes" {
       "curl -sfL https://get.k3s.io | K3S_URL=https://${aws_instance.EC2_instance.public_ip}:6443 K3S_TOKEN=$(cat /tmp/node-token) INSTALL_K3S_EXEC='agent --node-external-ip=${self.public_ip}' sh -"
     ]
   }
- }
+}

@@ -56,4 +56,4 @@ resource "aws_instance" "EC2_instance" {
   provisioner "local-exec" {
     command = "sed -i 's/127.0.0.1/${aws_instance.EC2_instance.public_ip}/g' '${path.module}/kconfig.yaml'"
   }
- }
+}
