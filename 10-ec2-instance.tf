@@ -23,10 +23,16 @@ resource "aws_instance" "EC2_instance" {
   root_block_device {
     volume_type = "gp3"
     volume_size = 8
+    encrypted   = true
   }
+  metadata_options {
+    http_tokens = "required"
+  }
+  associate_public_ip_address = true
   tags = {
     Name = "${var.project_name}-k3s-master"
   }
+  
   # SSH setting used by provisioner to connect to the EC2 instance
   connection {
     type        = "ssh"

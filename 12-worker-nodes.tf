@@ -15,7 +15,12 @@ resource "aws_instance" "worker_nodes" {
   root_block_device {
     volume_type = "gp3"
     volume_size = 8
+    encrypted   = true
   }
+  metadata_options {
+    http_tokens = "required"
+  }
+  associate_public_ip_address = true
   depends_on = [aws_instance.EC2_instance]
   tags = {
     Name = "${var.project_name}-worker-node-${count.index + 1}"
