@@ -71,10 +71,9 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up tfsec
-        uses: aquasecurity/tfsec-action@v1.0.0
-
-      - name: Run tfsec
-        run: tfsec .
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          soft_fail: false
 
   terraform-apply:
     name: Terraform Apply
