@@ -56,7 +56,7 @@ jobs:
         with:
           terraform_version: 1.17.3
       - name: Terraform Plan
-        run: terraform plan -out=tfplan
+        run: terraform plan
 
   terraform-Security-Scan-tfsec:
     name: Terraform Security Scan (tfsec)
