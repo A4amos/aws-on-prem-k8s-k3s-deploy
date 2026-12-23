@@ -21,7 +21,7 @@ resource "aws_instance" "worker_nodes" {
     http_tokens = "required"
   }
   associate_public_ip_address = true
-  depends_on = [aws_instance.EC2_instance]
+  depends_on                  = [aws_instance.EC2_instance]
   tags = {
     Name = "${var.project_name}-worker-node-${count.index + 1}"
   }

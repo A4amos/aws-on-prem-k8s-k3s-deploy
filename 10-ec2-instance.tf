@@ -32,7 +32,7 @@ resource "aws_instance" "EC2_instance" {
   tags = {
     Name = "${var.project_name}-k3s-master"
   }
-  
+
   # SSH setting used by provisioner to connect to the EC2 instance
   connection {
     type        = "ssh"
